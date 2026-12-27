@@ -1,0 +1,18 @@
+{
+  "name": "小星空启蒙乐园",
+  "short_name": "小星空",
+  "description": "3-5岁宝宝专属的小清新星空启蒙乐园",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1EA7FF",
+  "theme_color": "#1EA7FF",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
