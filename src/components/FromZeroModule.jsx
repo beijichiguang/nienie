@@ -1,6 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { SkyscraperStoryAnimation } from './SkyscraperStoryAnimation';
-import { playBuildStepSfx, playPop, playSuccess } from '../utils/sound';
+import {
+  isSpeechPlaying,
+  isVoiceEnabled,
+  onSpeechEnded,
+  playBuildStepSfx,
+  playClip,
+  playPop,
+  playSuccess,
+  preloadClip,
+  stopSpeech
+} from '../utils/sound';
 
 const BUILDING_STEPS = [
   {
@@ -113,7 +123,16 @@ export function FromZeroModule({ onEarnStar }) {
     } else {
       playBuildStepSfx(clamped);
     }
+    playClip(`fromzero_sky_${clamped}`);
   };
+
+  useEffect(() => () => stopSpeech(), []);
+
+  useEffect(() => {
+    if (activeStory === 'skyscraper' && step < TOTAL_STEPS) {
+      preloadClip(`fromzero_sky_${step + 1}`);
+    }
+  }, [activeStory, step]);
 
   useEffect(() => {
     if (!autoPlay || activeStory !== 'skyscraper') return undefined;
@@ -121,10 +140,32 @@ export function FromZeroModule({ onEarnStar }) {
       setAutoPlay(false);
       return undefined;
     }
-    const timer = setTimeout(() => {
-      goToStep(step + 1, true);
-    }, 3200);
-    return () => clearTimeout(timer);
+
+    let pauseTimer = null;
+    const scheduleNext = (delayMs) => {
+      if (pauseTimer) clearTimeout(pauseTimer);
+      pauseTimer = setTimeout(() => {
+        pauseTimer = null;
+        goToStep(step + 1, true);
+      }, delayMs);
+    };
+
+    if (isVoiceEnabled() && isSpeechPlaying()) {
+      const unsubscribe = onSpeechEnded(() => {
+        unsubscribe();
+        scheduleNext(900);
+      });
+      return () => {
+        unsubscribe();
+        if (pauseTimer) clearTimeout(pauseTimer);
+      };
+    }
+
+    // Voice disabled or current step narration already finished before toggling autoPlay
+    scheduleNext(isVoiceEnabled() ? 800 : 3800);
+    return () => {
+      if (pauseTimer) clearTimeout(pauseTimer);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoPlay, step, activeStory]);
 
@@ -153,6 +194,7 @@ export function FromZeroModule({ onEarnStar }) {
                   return;
                 }
                 playBuildStepSfx(1);
+                playClip('fromzero_sky_1');
                 setStep(1);
                 setReplayKey(0);
                 setAutoPlay(false);
@@ -180,6 +222,7 @@ export function FromZeroModule({ onEarnStar }) {
             className="mini-filter-pill"
             onClick={() => {
               playPop();
+              stopSpeech();
               setAutoPlay(false);
               setActiveStory(null);
             }}
@@ -210,6 +253,7 @@ export function FromZeroModule({ onEarnStar }) {
             className="mini-filter-pill story-fixed-replay"
             onClick={() => {
               playBuildStepSfx(step);
+              playClip(`fromzero_sky_${step}`);
               setReplayKey((k) => k + 1);
             }}
           >

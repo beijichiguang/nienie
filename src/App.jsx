@@ -6,6 +6,7 @@ import { MathModule } from './components/MathModule';
 import { FromZeroModule } from './components/FromZeroModule';
 import { SportsModule } from './components/SportsModule';
 import { ShadowMatchModule } from './components/ShadowMatchModule';
+import { CommanderModule } from './components/CommanderModule';
 import { ParentSettingsModal } from './components/ParentSettingsModal';
 import { ConfettiBurst } from './components/ConfettiBurst';
 import { playPop, setAudioPreferences, stopSpeech } from './utils/sound';
@@ -114,6 +115,8 @@ export default function App() {
         {view === 'sports' && <SportsModule />}
 
         {view === 'shadow' && <ShadowMatchModule onEarnStar={handleEarnStar} />}
+
+        {view === 'commander' && <CommanderModule onEarnStar={handleEarnStar} />}
       </div>
 
       <ParentSettingsModal

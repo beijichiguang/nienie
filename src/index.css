@@ -2535,3 +2535,357 @@ button:active {
     height: 196px;
   }
 }
+
+/* =========================================================
+   Little Commander (步骤排排看 & 指令寻路)
+   ========================================================= */
+.planet-card-commander {
+  background: linear-gradient(155deg, #e7fbfb 0%, #fff7e6 100%);
+  border-color: rgba(20, 184, 166, 0.35);
+}
+
+.planet-orb-commander {
+  background: radial-gradient(circle at 32% 28%, #5eead4 0%, #14b8a6 52%, #0f766e 100%);
+  box-shadow: 0 14px 28px rgba(15, 118, 110, 0.3), inset 0 -8px 16px rgba(15, 118, 110, 0.35);
+}
+
+.badge-commander {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+.cmd-slots-row {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+}
+
+.cmd-slots-row.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cmd-slots-row.cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.cmd-slot-card {
+  position: relative;
+  min-height: 156px;
+  padding: 16px 12px 14px;
+  border-radius: 26px;
+  border: 3.5px dashed #93c5fd;
+  background: rgba(255, 255, 255, 0.72);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cmd-slot-card.is-filled {
+  border-style: solid;
+  border-color: #ffffff;
+  box-shadow: 0 8px 18px rgba(30, 80, 140, 0.12);
+}
+
+.cmd-slot-card.is-correct {
+  border-color: #2fd668;
+  box-shadow: 0 10px 22px rgba(47, 214, 104, 0.25);
+}
+
+.cmd-slot-card.is-playing {
+  transform: scale(1.06);
+  border-color: #ffb800;
+  box-shadow: 0 0 0 6px rgba(255, 204, 0, 0.35);
+}
+
+.cmd-slot-card.is-wrong {
+  border-color: #ff4f7b;
+  animation: shadowShakeX 0.42s ease;
+}
+
+.cmd-step-num {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #1ea7ff;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.cmd-slot-card.is-correct .cmd-step-num {
+  background: #22c55e;
+}
+
+.cmd-slot-card.is-wrong .cmd-step-num {
+  background: #ff4f7b;
+}
+
+.cmd-slot-placeholder {
+  font-size: 14px;
+  font-weight: 800;
+  color: #7c93b0;
+  margin-top: 8px;
+}
+
+.cmd-card-emoji {
+  font-size: 40px;
+  line-height: 1.1;
+}
+
+.cmd-card-label {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--text-dark);
+}
+
+.cmd-card-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.cmd-pool-section {
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 26px;
+  padding: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+}
+
+.cmd-pool-title {
+  font-size: 14px;
+  font-weight: 900;
+  color: #3b5575;
+  margin-bottom: 12px;
+}
+
+.cmd-pool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.cmd-pool-card {
+  padding: 16px 12px;
+  border-radius: 22px;
+  border: 3px solid #ffffff;
+  box-shadow: 0 6px 14px rgba(30, 80, 140, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.cmd-pool-card:hover {
+  border-color: #1ea7ff;
+  transform: translateY(-2px);
+}
+
+.cmd-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.cmd-primary-btn {
+  padding: 14px 28px;
+  border-radius: 999px;
+  border: none;
+  font-size: 17px;
+  font-weight: 900;
+  color: #ffffff;
+  background: #94a3b8;
+  cursor: not-allowed;
+  box-shadow: 0 5px 0 rgba(71, 85, 105, 0.25);
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.cmd-primary-btn.ready {
+  background: linear-gradient(135deg, #22c55e 0%, #10b981 100%);
+  cursor: pointer;
+  box-shadow: 0 5px 0 #059669;
+}
+
+.cmd-primary-btn.ready:active {
+  transform: translateY(2px);
+}
+
+/* Mode 2: Command Path */
+.cmd-path-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.cmd-grid-board {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 28px;
+  background: linear-gradient(160deg, #e6f7ff 0%, #eefdf3 100%);
+  border: 4px solid #ffffff;
+  box-shadow: 0 12px 26px rgba(24, 92, 160, 0.12);
+}
+
+.cmd-grid-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 2.5px solid #d5ebff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.cmd-grid-cell.is-goal {
+  background: #fff7d6;
+  border-color: #ffd426;
+}
+
+.cmd-grid-cell.has-obstacle {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.cmd-grid-cell.has-vehicle {
+  background: #dff4ff;
+  border-color: #1ea7ff;
+  box-shadow: 0 0 0 4px rgba(30, 167, 255, 0.22);
+}
+
+.cmd-grid-cell.is-bump {
+  border-color: #ff4f7b;
+  background: #ffe4ec;
+  animation: shadowShakeX 0.42s ease;
+}
+
+.cmd-cell-icon {
+  font-size: 38px;
+  line-height: 1;
+}
+
+.cmd-cell-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #cbd5e1;
+}
+
+.cmd-control-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cmd-queue-box {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 24px;
+  padding: 14px;
+  border: 3px solid #ffffff;
+  box-shadow: 0 8px 18px rgba(30, 80, 140, 0.08);
+}
+
+.cmd-queue-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 900;
+  color: #3b5575;
+  margin-bottom: 10px;
+}
+
+.cmd-queue-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 46px;
+  align-items: center;
+}
+
+.cmd-queue-empty {
+  font-size: 14px;
+  font-weight: 700;
+  color: #829ab1;
+}
+
+.cmd-queue-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 900;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.14);
+  transition: transform 0.15s ease;
+}
+
+.cmd-queue-chip small {
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+.cmd-queue-chip.is-active {
+  transform: scale(1.18);
+  outline: 3px solid #ffd426;
+}
+
+.cmd-dir-pad {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cmd-dir-btn {
+  padding: 14px 12px;
+  border-radius: 22px;
+  border: 3px solid #ffffff;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.14);
+}
+
+.cmd-dir-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cmd-dir-arrow {
+  font-size: 22px;
+}
+
+.cmd-path-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 780px) {
+  .cmd-slots-row.cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cmd-path-layout {
+    grid-template-columns: 1fr;
+  }
+  .cmd-cell-icon {
+    font-size: 30px;
+  }
+}

@@ -1,10 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-const STEP_IMAGES = Array.from({ length: 10 }, (_, i) => {
-  if (i === 8) return `/images/fromzero/skyscraper/step-9.jpg?v=2`;
-  if (i === 9) return `/images/fromzero/skyscraper/step-10.jpg?v=2`;
-  return `/images/fromzero/skyscraper/step-${i + 1}.jpg`;
-});
+const STEP_IMAGES = Array.from(
+  { length: 10 },
+  (_, i) => `/images/fromzero/skyscraper/step-${i + 1}.webp?v=3`
+);
 
 // Bespoke cinematic camera choreography per construction stage
 const CAMERA_MOTION = {
@@ -264,15 +263,25 @@ export function SkyscraperStoryAnimation({ step, replayKey }) {
 
   useCinematicParticles(canvasRef, step);
 
-  // Preload upcoming steps cleanly for zero-flicker transitions
+  // Preload all 10 lightweight WebP frames on mount for instant zero-flicker transitions
   useEffect(() => {
-    [step + 1, step + 2, step - 1].forEach((idx) => {
-      if (idx >= 1 && idx <= 10) {
+    const order = [
+      step,
+      step + 1,
+      step + 2,
+      ...Array.from({ length: 10 }, (_, i) => i + 1)
+    ];
+    const seen = new Set();
+    order.forEach((idx) => {
+      if (idx >= 1 && idx <= 10 && !seen.has(idx)) {
+        seen.add(idx);
         const img = new Image();
+        img.decoding = 'async';
         img.src = STEP_IMAGES[idx - 1];
       }
     });
-  }, [step]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Smooth cross-dissolve layer tracking
   useEffect(() => {

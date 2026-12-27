@@ -1,13 +1,24 @@
 // Gentle Web Audio SFX + Native Neural TTS MP3 playback (zero robotic browser TTS)
+// Uses Web Audio API (AudioContext + AudioBufferSourceNode) as the primary voice
+// playback engine so iOS / iPadOS Safari never hits HTMLAudioElement src-reuse
+// bugs (premature ended, silent stalls, or setTimeout autoplay blocks).
 
 let audioCtx = null;
+let audioCtxUnlocked = false;
 let sfxEnabled = true;
 let voiceEnabled = true;
-let activeVoiceProfile = 'girl'; // 'boy' | 'girl' | 'adult'
+let activeVoiceProfile = 'girl'; // 'boy' | 'girl' | 'adult' | 'adult_male'
 
-let currentAudio = null;
+let activeBufferSource = null;
+let fallbackAudio = null;
 let sequenceToken = 0;
 let pendingTimer = null;
+let speechPlaying = false;
+const speechEndListeners = new Set();
+
+const audioBufferCache = new Map();
+const pendingFetchCache = new Map();
+const MAX_BUFFER_CACHE = 80;
 
 export const VOICE_PROFILES = [
   { id: 'boy', label: '小男孩', icon: '👦', desc: '可爱童声 · 云夏' },
@@ -15,6 +26,30 @@ export const VOICE_PROFILES = [
   { id: 'adult', label: '大人女声', icon: '👩', desc: '温柔绘本 · 晓晓' },
   { id: 'adult_male', label: '大人男声', icon: '👨', desc: '阳光亲切 · 云希' }
 ];
+
+function notifySpeechEnded() {
+  speechPlaying = false;
+  speechEndListeners.forEach((fn) => {
+    try {
+      fn();
+    } catch {
+      // ignore listener errors
+    }
+  });
+}
+
+export function isSpeechPlaying() {
+  return speechPlaying;
+}
+
+export function isVoiceEnabled() {
+  return voiceEnabled;
+}
+
+export function onSpeechEnded(listener) {
+  speechEndListeners.add(listener);
+  return () => speechEndListeners.delete(listener);
+}
 
 function getAudioContext() {
   if (typeof window === 'undefined') return null;
@@ -28,6 +63,46 @@ function getAudioContext() {
     audioCtx.resume().catch(() => {});
   }
   return audioCtx;
+}
+
+function unlockAudioOnGesture() {
+  if (typeof window === 'undefined') return;
+
+  // Prefer playback audio session on iOS 17+ so Web Audio is audible even in silent mode
+  try {
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+      navigator.audioSession.type = 'playback';
+    }
+  } catch {
+    // ignore unsupported audioSession
+  }
+
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  if (ctx.state === 'suspended') {
+    ctx.resume().catch(() => {});
+  }
+
+  if (!audioCtxUnlocked) {
+    audioCtxUnlocked = true;
+    try {
+      const silentBuf = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = silentBuf;
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch {
+      // ignore
+    }
+  }
+}
+
+if (typeof window !== 'undefined') {
+  const gestureEvents = ['touchstart', 'pointerdown', 'click'];
+  gestureEvents.forEach((evt) => {
+    window.addEventListener(evt, unlockAudioOnGesture, { capture: true, passive: true });
+  });
 }
 
 export function setAudioPreferences({ sfx, voice, voiceProfile }) {
@@ -121,18 +196,147 @@ export function playBuildStepSfx(stepNum) {
 
 export function stopSpeech() {
   sequenceToken += 1;
+  speechPlaying = false;
   if (pendingTimer) {
     clearTimeout(pendingTimer);
     pendingTimer = null;
   }
-  if (currentAudio) {
+  if (activeBufferSource) {
     try {
-      currentAudio.pause();
-      currentAudio.currentTime = 0;
+      activeBufferSource.onended = null;
+      activeBufferSource.stop();
+      activeBufferSource.disconnect();
     } catch {
       // ignore
     }
-    currentAudio = null;
+    activeBufferSource = null;
+  }
+  if (fallbackAudio) {
+    try {
+      fallbackAudio.onended = null;
+      fallbackAudio.onerror = null;
+      fallbackAudio.pause();
+      fallbackAudio.currentTime = 0;
+    } catch {
+      // ignore
+    }
+    fallbackAudio = null;
+  }
+}
+
+function decodeAudio(ctx, arrayBuffer) {
+  return new Promise((resolve, reject) => {
+    const copy = arrayBuffer.slice(0);
+    const maybePromise = ctx.decodeAudioData(copy, resolve, reject);
+    if (maybePromise && typeof maybePromise.then === 'function') {
+      maybePromise.then(resolve, reject);
+    }
+  });
+}
+
+function loadAudioBuffer(ctx, url) {
+  const cached = audioBufferCache.get(url);
+  if (cached) return Promise.resolve(cached);
+
+  const inflight = pendingFetchCache.get(url);
+  if (inflight) return inflight;
+
+  const promise = fetch(url)
+    .then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.arrayBuffer();
+    })
+    .then((arrayBuf) => decodeAudio(ctx, arrayBuf))
+    .then((decoded) => {
+      if (audioBufferCache.size >= MAX_BUFFER_CACHE) {
+        const oldestKey = audioBufferCache.keys().next().value;
+        audioBufferCache.delete(oldestKey);
+      }
+      audioBufferCache.set(url, decoded);
+      pendingFetchCache.delete(url);
+      return decoded;
+    })
+    .catch((err) => {
+      pendingFetchCache.delete(url);
+      throw err;
+    });
+
+  pendingFetchCache.set(url, promise);
+  return promise;
+}
+
+export function preloadClip(clipId, profileOverride) {
+  if (!voiceEnabled || typeof window === 'undefined') return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const profile = profileOverride || activeVoiceProfile;
+  const url = `/audio/${profile}/${clipId}.mp3?v=3`;
+  loadAudioBuffer(ctx, url).catch(() => {});
+}
+
+function playViaFallbackElement(url, token, onEnded, onError) {
+  if (token !== sequenceToken) return;
+  const audio = new Audio(url);
+  audio.preload = 'auto';
+  audio.playsInline = true;
+  fallbackAudio = audio;
+
+  audio.onended = () => {
+    if (token !== sequenceToken) return;
+    if (fallbackAudio === audio) fallbackAudio = null;
+    if (onEnded) onEnded();
+  };
+
+  audio.onerror = () => {
+    if (token !== sequenceToken) return;
+    if (fallbackAudio === audio) fallbackAudio = null;
+    if (onError) onError();
+  };
+
+  audio.play().catch(() => {
+    if (token !== sequenceToken) return;
+    if (fallbackAudio === audio) fallbackAudio = null;
+    if (onError) onError();
+  });
+}
+
+async function playAudioUrl(url, token, onEnded, onError) {
+  const ctx = getAudioContext();
+  if (!ctx) {
+    playViaFallbackElement(url, token, onEnded, onError);
+    return;
+  }
+
+  try {
+    if (ctx.state === 'suspended') {
+      await ctx.resume();
+    }
+    if (token !== sequenceToken) return;
+
+    const buffer = await loadAudioBuffer(ctx, url);
+    if (token !== sequenceToken) return;
+
+    if (ctx.state === 'suspended') {
+      await ctx.resume();
+    }
+    if (token !== sequenceToken) return;
+
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+    activeBufferSource = source;
+
+    source.onended = () => {
+      if (activeBufferSource === source) {
+        activeBufferSource = null;
+      }
+      if (token === sequenceToken && onEnded) onEnded();
+    };
+
+    source.start(0);
+  } catch {
+    if (token !== sequenceToken) return;
+    playViaFallbackElement(url, token, onEnded, onError);
   }
 }
 
@@ -141,14 +345,12 @@ export function playClip(clipId, profileOverride) {
   stopSpeech();
   const profile = profileOverride || activeVoiceProfile;
   const token = sequenceToken;
-  const audio = new Audio(`/audio/${profile}/${clipId}.mp3?v=2`);
-  audio.preload = 'auto';
-  currentAudio = audio;
-  audio.play().catch(() => {
-    if (token === sequenceToken && currentAudio === audio) {
-      currentAudio = null;
-    }
-  });
+  const url = `/audio/${profile}/${clipId}.mp3?v=3`;
+  speechPlaying = true;
+  const finish = () => {
+    if (token === sequenceToken) notifySpeechEnded();
+  };
+  playAudioUrl(url, token, finish, finish);
 }
 
 export function playClipSequence(clipIds, gapMs = 260, profileOverride) {
@@ -156,31 +358,34 @@ export function playClipSequence(clipIds, gapMs = 260, profileOverride) {
   stopSpeech();
   const profile = profileOverride || activeVoiceProfile;
   const token = sequenceToken;
+  speechPlaying = true;
 
   const playAt = (index) => {
     if (token !== sequenceToken || index >= clipIds.length) return;
-    const audio = new Audio(`/audio/${profile}/${clipIds[index]}.mp3`);
-    audio.preload = 'auto';
-    currentAudio = audio;
+    const url = `/audio/${profile}/${clipIds[index]}.mp3?v=3`;
 
-    audio.onended = () => {
+    const advance = () => {
       if (token !== sequenceToken) return;
       if (index + 1 < clipIds.length) {
         pendingTimer = setTimeout(() => {
           pendingTimer = null;
           playAt(index + 1);
         }, gapMs);
+      } else {
+        notifySpeechEnded();
       }
     };
 
-    audio.onerror = () => {
+    const skipOnError = () => {
       if (token !== sequenceToken) return;
       if (index + 1 < clipIds.length) {
         playAt(index + 1);
+      } else {
+        notifySpeechEnded();
       }
     };
 
-    audio.play().catch(() => {});
+    playAudioUrl(url, token, advance, skipOnError);
   };
 
   playAt(0);

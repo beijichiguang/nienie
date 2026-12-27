@@ -297,3 +297,204 @@ export function LineVisual({ isCurved, variant, colorHex }) {
     </svg>
   );
 }
+
+// 5. Geometric shape recognition visual (8 unmistakable kid-friendly shapes with cute faces)
+export function ShapeVisual({ shapeId, colorHex, darkHex }) {
+  const common = {
+    width: '88%',
+    height: '88%',
+    viewBox: '0 0 160 160',
+    xmlns: 'http://www.w3.org/2000/svg'
+  };
+
+  const renderFace = (cy = 82) => (
+    <>
+      <circle cx="67" cy={cy - 4} r="4.2" fill="#2A2420" />
+      <circle cx="93" cy={cy - 4} r="4.2" fill="#2A2420" />
+      <circle cx="65.6" cy={cy - 5.4} r="1.4" fill="#FFFFFF" />
+      <circle cx="91.6" cy={cy - 5.4} r="1.4" fill="#FFFFFF" />
+      <path
+        d={`M73 ${cy + 6} Q80 ${cy + 13} 87 ${cy + 6}`}
+        fill="none"
+        stroke="#2A2420"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+      />
+    </>
+  );
+
+  if (shapeId === 'circle') {
+    return (
+      <svg {...common}>
+        <circle cx="80" cy="80" r="54" fill={colorHex} stroke={darkHex} strokeWidth="4.5" />
+        <ellipse
+          cx="58"
+          cy="52"
+          rx="12"
+          ry="7"
+          transform="rotate(-32 58 52)"
+          fill="#FFFFFF"
+          opacity="0.5"
+        />
+        {renderFace(82)}
+      </svg>
+    );
+  }
+
+  if (shapeId === 'square') {
+    return (
+      <svg {...common}>
+        <rect
+          x="30"
+          y="30"
+          width="100"
+          height="100"
+          rx="8"
+          fill={colorHex}
+          stroke={darkHex}
+          strokeWidth="4.5"
+        />
+        <rect x="42" y="40" width="26" height="9" rx="4.5" fill="#FFFFFF" opacity="0.45" />
+        {renderFace(82)}
+      </svg>
+    );
+  }
+
+  if (shapeId === 'rectangle') {
+    return (
+      <svg {...common}>
+        <rect
+          x="14"
+          y="46"
+          width="132"
+          height="68"
+          rx="8"
+          fill={colorHex}
+          stroke={darkHex}
+          strokeWidth="4.5"
+        />
+        <rect x="26" y="55" width="36" height="8" rx="4" fill="#FFFFFF" opacity="0.45" />
+        {renderFace(82)}
+      </svg>
+    );
+  }
+
+  if (shapeId === 'triangle') {
+    return (
+      <svg {...common}>
+        <path
+          d="M80 22 L140 132 L20 132 Z"
+          fill={colorHex}
+          stroke={darkHex}
+          strokeWidth="4.5"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M72 48 L56 78"
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth="5"
+          strokeLinecap="round"
+          opacity="0.45"
+        />
+        {renderFace(98)}
+      </svg>
+    );
+  }
+
+  if (shapeId === 'star') {
+    return (
+      <svg {...common}>
+        <path
+          d="M80 14 L98 54 L142 59 L109 89 L118 133 L80 111 L42 133 L51 89 L18 59 L62 54 Z"
+          fill={colorHex}
+          stroke={darkHex}
+          strokeWidth="4.2"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M70 42 L80 28 L85 45"
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth="4"
+          strokeLinecap="round"
+          opacity="0.5"
+        />
+        {renderFace(82)}
+      </svg>
+    );
+  }
+
+  if (shapeId === 'heart') {
+    return (
+      <svg {...common}>
+        <path
+          d="M80 138 C80 138 22 102 22 60 C22 38 39 24 58 24 C70 24 76 31 80 39 C84 31 90 24 102 24 C121 24 138 38 138 60 C138 102 80 138 80 138 Z"
+          fill={colorHex}
+          stroke={darkHex}
+          strokeWidth="4.5"
+          strokeLinejoin="round"
+        />
+        <ellipse
+          cx="48"
+          cy="48"
+          rx="10"
+          ry="6"
+          transform="rotate(-35 48 48)"
+          fill="#FFFFFF"
+          opacity="0.5"
+        />
+        {renderFace(78)}
+      </svg>
+    );
+  }
+
+  if (shapeId === 'oval') {
+    return (
+      <svg {...common}>
+        <ellipse
+          cx="80"
+          cy="80"
+          rx="64"
+          ry="38"
+          fill={colorHex}
+          stroke={darkHex}
+          strokeWidth="4.5"
+        />
+        <ellipse
+          cx="52"
+          cy="60"
+          rx="14"
+          ry="6"
+          transform="rotate(-18 52 60)"
+          fill="#FFFFFF"
+          opacity="0.48"
+        />
+        {renderFace(82)}
+      </svg>
+    );
+  }
+
+  // Diamond / rhombus
+  return (
+    <svg {...common}>
+      <path
+        d="M80 16 L138 80 L80 144 L22 80 Z"
+        fill={colorHex}
+        stroke={darkHex}
+        strokeWidth="4.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M72 38 L50 62"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="5"
+        strokeLinecap="round"
+        opacity="0.48"
+      />
+      {renderFace(82)}
+    </svg>
+  );
+}
+

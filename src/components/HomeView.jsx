@@ -97,7 +97,7 @@ export function HomeView({ babyName, onOpenModule }) {
               }}
             >
               <img
-                src="/images/watercolor/excavator.jpg?v=2"
+                src="/images/watercolor/excavator.webp?v=3"
                 alt="认知星球"
                 style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '50%' }}
               />
@@ -160,6 +160,25 @@ export function HomeView({ babyName, onOpenModule }) {
           <h2 className="planet-name">影子连连看</h2>
           <p className="planet-desc">观察剪影轮廓，猜猜藏着谁</p>
           <span className="planet-badge badge-shadow">🔍 观察力挑战</span>
+        </button>
+
+        <button
+          className="planet-card planet-card-commander"
+          onClick={() => {
+            playPop();
+            playClip('go_commander');
+            onOpenModule('commander');
+          }}
+        >
+          <div className="planet-orb planet-orb-commander">
+            <span className="planet-ring" />
+            <span style={{ fontSize: '50px', lineHeight: 1 }} aria-hidden="true">
+              🧭
+            </span>
+          </div>
+          <h2 className="planet-name">小小指挥官</h2>
+          <p className="planet-desc">步骤排排看 · 指令寻路大挑战</p>
+          <span className="planet-badge badge-commander">🚀 逻辑与编程启蒙</span>
         </button>
       </section>
     </main>

@@ -1,11 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ColorShapeVisual,
   LineVisual,
   ObjectArt,
+  ShapeVisual,
   ThicknessVisual
 } from './CompareVisuals';
 import {
+  isSpeechPlaying,
+  isVoiceEnabled,
+  onSpeechEnded,
   playClip,
   playClipSequence,
   playGentleNudge,
@@ -28,13 +32,13 @@ const TOKEN_THEMES = [
 const SIZE_OBJECTS = [
   { id: 'cat', label: '猫咪' },
   { id: 'tree', label: '小树' },
-  { id: 'excavator', label: '挖掘机', image: '/images/watercolor/excavator.jpg?v=2' },
-  { id: 'watermelon', label: '西瓜', image: '/images/watercolor/watermelon.jpg' },
-  { id: 'firetruck', label: '消防车', image: '/images/watercolor/firetruck.jpg' },
-  { id: 'sunflower', label: '向日葵', image: '/images/watercolor/sunflower.jpg?v=2' },
-  { id: 'car', label: '小汽车', image: '/images/watercolor/car.jpg' },
-  { id: 'strawberry', label: '草莓', image: '/images/watercolor/strawberry.jpg?v=2' },
-  { id: 'airplane', label: '飞机', image: '/images/watercolor/airplane.jpg' }
+  { id: 'excavator', label: '挖掘机', image: '/images/watercolor/excavator.webp?v=3' },
+  { id: 'watermelon', label: '西瓜', image: '/images/watercolor/watermelon.webp?v=3' },
+  { id: 'firetruck', label: '消防车', image: '/images/watercolor/firetruck.webp?v=3' },
+  { id: 'sunflower', label: '向日葵', image: '/images/watercolor/sunflower.webp?v=3' },
+  { id: 'car', label: '小汽车', image: '/images/watercolor/car.webp?v=3' },
+  { id: 'strawberry', label: '草莓', image: '/images/watercolor/strawberry.webp?v=3' },
+  { id: 'airplane', label: '飞机', image: '/images/watercolor/airplane.webp?v=3' }
 ];
 
 // Tall/short friendly objects standing on a shared grass baseline
@@ -43,7 +47,7 @@ const HEIGHT_OBJECTS = [
   { id: 'burj_khalifa', label: '高楼' },
   { id: 'shanghai_tower', label: '大楼' },
   { id: 'empire_state', label: '高塔' },
-  { id: 'sunflower', label: '向日葵', image: '/images/watercolor/sunflower.jpg?v=2' },
+  { id: 'sunflower', label: '向日葵', image: '/images/watercolor/sunflower.webp?v=3' },
   { id: 'cactus', label: '仙人掌' }
 ];
 
@@ -58,12 +62,24 @@ const COLOR_PALETTE = [
 
 const COLOR_SHAPES = ['balloon', 'star', 'flower', 'car'];
 
+const SHAPE_LIST = [
+  { id: 'circle', label: '圆形', audio: 'cmp_shape_circle' },
+  { id: 'square', label: '正方形', audio: 'cmp_shape_square' },
+  { id: 'triangle', label: '三角形', audio: 'cmp_shape_triangle' },
+  { id: 'rectangle', label: '长方形', audio: 'cmp_shape_rectangle' },
+  { id: 'star', label: '五角星', audio: 'cmp_shape_star' },
+  { id: 'heart', label: '爱心', audio: 'cmp_shape_heart' },
+  { id: 'oval', label: '椭圆形', audio: 'cmp_shape_oval' },
+  { id: 'diamond', label: '菱形', audio: 'cmp_shape_diamond' }
+];
+
 const COMPARE_TYPES = [
   { id: 'all', label: '🎲 全部随机' },
   { id: 'size', label: '🔍 大小' },
   { id: 'height', label: '📏 高低' },
   { id: 'quantity', label: '🍓 多少' },
   { id: 'color', label: '🎨 颜色' },
+  { id: 'shape', label: '🔷 形状' },
   { id: 'thickness', label: '✏️ 粗细' },
   { id: 'line', label: '〰️ 弯直' }
 ];
@@ -95,7 +111,7 @@ function buildQuizQuestion() {
 
 // Universal comparison question builder (uses only reusable fixed audio clips!)
 function buildCompareQuestion(typeFilter = 'all', choiceMode = 'auto', prevType = null) {
-  const poolTypes = ['size', 'height', 'quantity', 'color', 'thickness', 'line'];
+  const poolTypes = ['size', 'height', 'quantity', 'color', 'shape', 'thickness', 'line'];
   let type = typeFilter;
   if (type === 'all') {
     const candidates = prevType ? poolTypes.filter((t) => t !== prevType) : poolTypes;
@@ -213,6 +229,27 @@ function buildCompareQuestion(typeFilter = 'all', choiceMode = 'auto', prevType 
     };
   }
 
+  if (type === 'shape') {
+    const pickedShapes = shuffle(SHAPE_LIST).slice(0, count);
+    const pickedColors = shuffle(COLOR_PALETTE).slice(0, count);
+    const targetShape = pickOne(pickedShapes);
+    const options = pickedShapes.map((s, idx) => ({
+      key: `shape-${s.id}`,
+      isCorrect: s.id === targetShape.id,
+      shapeId: s.id,
+      color: pickedColors[idx % pickedColors.length]
+    }));
+    return {
+      type: 'shape',
+      count,
+      prefix: '🔷 找一找：哪一个是',
+      goalText: targetShape.label,
+      goalTone: 'goal-smaller',
+      audioClip: targetShape.audio,
+      options
+    };
+  }
+
   if (type === 'thickness') {
     const kind = Math.random() < 0.6 ? 'crayon' : 'trunk';
     const color = pickOne(COLOR_PALETTE);
@@ -291,8 +328,44 @@ export function MathModule({ onEarnStar }) {
   const [compareFeedback, setCompareFeedback] = useState('');
 
   const learnTheme = TOKEN_THEMES[(selectedNum - 1) % TOKEN_THEMES.length];
+  const autoNextTimerRef = useRef(null);
+  const autoNextUnsubRef = useRef(null);
+
+  const clearAutoNextTimer = () => {
+    if (autoNextUnsubRef.current) {
+      autoNextUnsubRef.current();
+      autoNextUnsubRef.current = null;
+    }
+    if (autoNextTimerRef.current) {
+      clearTimeout(autoNextTimerRef.current);
+      autoNextTimerRef.current = null;
+    }
+  };
+
+  const scheduleAfterPraise = (callback, fallbackMs = 1800) => {
+    clearAutoNextTimer();
+    const runAfterPause = (delayMs) => {
+      autoNextTimerRef.current = setTimeout(() => {
+        autoNextTimerRef.current = null;
+        callback();
+      }, delayMs);
+    };
+    if (isVoiceEnabled() && isSpeechPlaying()) {
+      const unsub = onSpeechEnded(() => {
+        if (autoNextUnsubRef.current === unsub) {
+          autoNextUnsubRef.current = null;
+        }
+        unsub();
+        runAfterPause(450);
+      });
+      autoNextUnsubRef.current = unsub;
+    } else {
+      runAfterPause(fallbackMs);
+    }
+  };
 
   const loadNewCompare = (typeF, choiceM, prevT = null) => {
+    clearAutoNextTimer();
     const next = buildCompareQuestion(typeF, choiceM, prevT);
     setCompareQ(next);
     setCompareStatus('idle');
@@ -301,7 +374,19 @@ export function MathModule({ onEarnStar }) {
     playClip(next.audioClip);
   };
 
+  // Preload lightweight watercolor WebP images on mount for instant Compare Size switching
   useEffect(() => {
+    SIZE_OBJECTS.forEach((obj) => {
+      if (obj.image) {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = obj.image;
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    clearAutoNextTimer();
     if (mode === 'quiz') {
       const next = buildQuizQuestion();
       setQuiz(next);
@@ -314,7 +399,10 @@ export function MathModule({ onEarnStar }) {
     } else {
       stopSpeech();
     }
-    return () => stopSpeech();
+    return () => {
+      clearAutoNextTimer();
+      stopSpeech();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
@@ -359,14 +447,14 @@ export function MathModule({ onEarnStar }) {
       playSuccess();
       playClip(`praise_${Math.floor(Math.random() * 3)}`);
       onEarnStar();
-      setTimeout(() => {
+      scheduleAfterPraise(() => {
         const next = buildQuizQuestion();
         setQuiz(next);
         setQuizCounted([]);
         setQuizStatus('idle');
         setQuizFeedback('');
         playClip(`math_ask_${next.theme.id}`);
-      }, 2200);
+      }, 2000);
     } else {
       setQuizStatus('wrong');
       setQuizFeedback('再点一点图案，跟着一起数一遍看看哦～');
@@ -384,9 +472,9 @@ export function MathModule({ onEarnStar }) {
       playSuccess();
       playClip(`praise_${Math.floor(Math.random() * 3)}`);
       onEarnStar();
-      setTimeout(() => {
+      scheduleAfterPraise(() => {
         loadNewCompare(compareTypeFilter, choiceMode, compareQ.type);
-      }, 2100);
+      }, 1800);
     } else {
       setCompareStatus('wrong');
       setCompareWrongKey(opt.key);
@@ -444,6 +532,18 @@ export function MathModule({ onEarnStar }) {
         <div className="compare-pic-stage">
           <ColorShapeVisual
             shape={opt.shape}
+            colorHex={opt.color.hex}
+            darkHex={opt.color.dark}
+          />
+        </div>
+      );
+    }
+
+    if (compareQ.type === 'shape') {
+      return (
+        <div className="compare-pic-stage">
+          <ShapeVisual
+            shapeId={opt.shapeId}
             colorHex={opt.color.hex}
             darkHex={opt.color.dark}
           />
@@ -510,7 +610,7 @@ export function MathModule({ onEarnStar }) {
 
         <span style={{ fontSize: '14px', fontWeight: 700, color: '#4b617a' }}>
           {mode === 'compare'
-            ? '支持大小、高低、多少、颜色、粗细、弯直与 2~4 选 1！'
+            ? '支持大小、高低、多少、颜色、形状、粗细、弯直与 2~4 选 1！'
             : '点一点图案，可以跟着一起报数哦～'}
         </span>
       </div>

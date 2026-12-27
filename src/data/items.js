@@ -14,7 +14,7 @@ export const ITEMS = [
     nameZh: '挖掘机',
     nameEn: 'Excavator',
     descZh: '长长的手臂会挖土，咔嚓咔嚓真厉害！',
-    image: '/images/watercolor/excavator.jpg?v=2'
+    image: '/images/watercolor/excavator.webp?v=3'
   },
   {
     id: 'mixer',
@@ -22,7 +22,7 @@ export const ITEMS = [
     nameZh: '搅拌车',
     nameEn: 'Mixer Truck',
     descZh: '大肚子转呀转，把水泥搅得匀匀的！',
-    image: '/images/watercolor/mixer.jpg'
+    image: '/images/watercolor/mixer.webp?v=3'
   },
   {
     id: 'crane',
@@ -30,7 +30,7 @@ export const ITEMS = [
     nameZh: '吊车',
     nameEn: 'Crane',
     descZh: '高高伸出长吊臂，帮大家把重物吊起来！',
-    image: '/images/watercolor/crane.jpg'
+    image: '/images/watercolor/crane.webp?v=3'
   },
 
   // 交通工具
@@ -40,7 +40,7 @@ export const ITEMS = [
     nameZh: '消防车',
     nameEn: 'Fire Truck',
     descZh: '呜哇呜哇！红色消防车去帮忙灭火啦！',
-    image: '/images/watercolor/firetruck.jpg'
+    image: '/images/watercolor/firetruck.webp?v=3'
   },
   {
     id: 'car',
@@ -48,7 +48,7 @@ export const ITEMS = [
     nameZh: '小汽车',
     nameEn: 'Car',
     descZh: '嘀嘀！四个轮子跑得快，带宝宝去兜风！',
-    image: '/images/watercolor/car.jpg'
+    image: '/images/watercolor/car.webp?v=3'
   },
   {
     id: 'airplane',
@@ -56,7 +56,7 @@ export const ITEMS = [
     nameZh: '飞机',
     nameEn: 'Airplane',
     descZh: '张开大翅膀，嗖的一声飞到云朵上面！',
-    image: '/images/watercolor/airplane.jpg'
+    image: '/images/watercolor/airplane.webp?v=3'
   },
 
   // 水果
@@ -66,7 +66,7 @@ export const ITEMS = [
     nameZh: '草莓',
     nameEn: 'Strawberry',
     descZh: '红彤彤的小草莓，戴着绿帽子，酸酸甜甜！',
-    image: '/images/watercolor/strawberry.jpg?v=2'
+    image: '/images/watercolor/strawberry.webp?v=3'
   },
   {
     id: 'watermelon',
@@ -74,7 +74,7 @@ export const ITEMS = [
     nameZh: '西瓜',
     nameEn: 'Watermelon',
     descZh: '绿绿的外皮红红的瓤，咬一口甜丝丝！',
-    image: '/images/watercolor/watermelon.jpg'
+    image: '/images/watercolor/watermelon.webp?v=3'
   },
   {
     id: 'apple',
@@ -91,7 +91,7 @@ export const ITEMS = [
     nameZh: '向日葵',
     nameEn: 'Sunflower',
     descZh: '金黄色的花瓣像小太阳，最喜欢晒太阳啦！',
-    image: '/images/watercolor/sunflower.jpg?v=2'
+    image: '/images/watercolor/sunflower.webp?v=3'
   },
   {
     id: 'cactus',
