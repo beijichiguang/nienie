@@ -180,6 +180,25 @@ export function HomeView({ babyName, onOpenModule }) {
           <p className="planet-desc">步骤排排看 · 指令寻路大挑战</p>
           <span className="planet-badge badge-commander">🚀 逻辑与编程启蒙</span>
         </button>
+
+        <button
+          className="planet-card planet-card-exp"
+          onClick={() => {
+            playPop();
+            playClip('go_experiment');
+            onOpenModule('experiment');
+          }}
+        >
+          <div className="planet-orb planet-orb-exp">
+            <span className="planet-ring" />
+            <span style={{ fontSize: '50px', lineHeight: 1 }} aria-hidden="true">
+              🧪
+            </span>
+          </div>
+          <h2 className="planet-name">猜猜会怎样</h2>
+          <p className="planet-desc">因果小实验 · 先猜想再动画揭秘</p>
+          <span className="planet-badge badge-exp">🔬 科学探索启蒙</span>
+        </button>
       </section>
     </main>
   );

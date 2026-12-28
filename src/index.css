@@ -2889,3 +2889,130 @@ button:active {
     font-size: 30px;
   }
 }
+
+/* =========================================================
+   Guess What Happens (猜猜会怎样 · 因果小实验)
+   ========================================================= */
+.planet-card-exp {
+  background: linear-gradient(155deg, #fff4e6 0%, #f3e8ff 100%);
+  border-color: rgba(168, 85, 247, 0.35);
+}
+
+.planet-orb-exp {
+  background: radial-gradient(circle at 32% 28%, #f472b6 0%, #a855f7 54%, #6d28d9 100%);
+  box-shadow: 0 14px 28px rgba(124, 58, 237, 0.3), inset 0 -8px 16px rgba(88, 28, 135, 0.35);
+}
+
+.badge-exp {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+
+.exp-stage-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  border-radius: 28px;
+  padding: 10px;
+  background: #ffffff;
+  border: 4px solid #ffffff;
+  box-shadow: 0 12px 28px rgba(30, 64, 120, 0.12);
+}
+
+.exp-stage-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 20px;
+}
+
+.exp-stage-badge {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1d4e89;
+  font-size: 13px;
+  font-weight: 900;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.exp-stage-badge.done {
+  background: #22c55e;
+  color: #ffffff;
+}
+
+.exp-options-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+}
+
+.exp-option-card {
+  padding: 18px 12px;
+  border-radius: 26px;
+  border: 4px solid #ffffff;
+  background: linear-gradient(180deg, #ffffff 0%, #f5faff 100%);
+  box-shadow: 0 8px 18px rgba(30, 80, 140, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.15s ease, background-color 0.2s ease;
+}
+
+.exp-option-card:hover {
+  border-color: #38bdf8;
+  transform: translateY(-2px);
+}
+
+.exp-option-card.is-correct {
+  border-color: #22c55e;
+  background: #e4fced;
+}
+
+.exp-option-card.is-wrong {
+  border-color: #ff4f7b;
+  animation: shadowShakeX 0.42s ease;
+}
+
+.exp-option-icon {
+  font-size: 40px;
+  line-height: 1.1;
+}
+
+.exp-option-label {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--text-dark);
+}
+
+@keyframes expBob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.exp-bobbing {
+  animation: expBob 1.6s ease-in-out infinite;
+}
+
+@media (max-width: 680px) {
+  .exp-options-grid {
+    grid-template-columns: 1fr;
+  }
+  .exp-option-card {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 14px 18px;
+  }
+}
