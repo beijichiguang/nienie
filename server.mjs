@@ -1,6 +1,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -35,6 +36,34 @@ const MIME_TYPES = {
   '.webmanifest': 'application/manifest+json',
 };
 
+const COMPRESSIBLE_EXTS = new Set([
+  '.html',
+  '.js',
+  '.mjs',
+  '.css',
+  '.json',
+  '.svg',
+  '.webmanifest',
+]);
+
+// Cache compressed buffers in memory for text/JS/CSS assets (only a few hundred KB total)
+const compressedCache = new Map();
+
+function getCompressedBuffer(filePath, encoding) {
+  const key = `${filePath}:${encoding}`;
+  const cached = compressedCache.get(key);
+  if (cached) return cached;
+  const raw = fs.readFileSync(filePath);
+  const out =
+    encoding === 'br'
+      ? zlib.brotliCompressSync(raw, {
+          params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 },
+        })
+      : zlib.gzipSync(raw, { level: 6 });
+  compressedCache.set(key, out);
+  return out;
+}
+
 function resolveFile(urlPath) {
   let decoded;
   try {
@@ -68,7 +97,8 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  const filePath = resolveFile(req.url || '/');
+  const rawUrl = req.url || '/';
+  const filePath = resolveFile(rawUrl);
   if (!filePath) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not Found');
@@ -78,12 +108,25 @@ const server = http.createServer((req, res) => {
   const stat = fs.statSync(filePath);
   const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+  const isServiceWorker = path.basename(filePath) === 'sw.js';
+  const hasVersionQuery = rawUrl.includes('?v=');
+
   const cacheControl =
-    ext === '.html'
+    ext === '.html' || isServiceWorker
       ? 'no-cache'
-      : filePath.includes(`${path.sep}assets${path.sep}`)
+      : filePath.includes(`${path.sep}assets${path.sep}`) || hasVersionQuery
         ? 'public, max-age=31536000, immutable'
-        : 'public, max-age=3600';
+        : 'public, max-age=86400';
+
+  const etag = `W/"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`;
+  if (!req.headers.range && req.headers['if-none-match'] === etag) {
+    res.writeHead(304, {
+      ETag: etag,
+      'Cache-Control': cacheControl,
+    });
+    res.end();
+    return;
+  }
 
   const range = req.headers.range;
   if (range) {
@@ -103,6 +146,7 @@ const server = http.createServer((req, res) => {
         'Accept-Ranges': 'bytes',
         'Content-Length': end - start + 1,
         'Cache-Control': cacheControl,
+        ETag: etag,
       });
       if (req.method === 'HEAD') {
         res.end();
@@ -113,11 +157,38 @@ const server = http.createServer((req, res) => {
     }
   }
 
+  const acceptEncoding = String(req.headers['accept-encoding'] || '');
+  if (COMPRESSIBLE_EXTS.has(ext) && stat.size > 512) {
+    const encoding = acceptEncoding.includes('br')
+      ? 'br'
+      : acceptEncoding.includes('gzip')
+        ? 'gzip'
+        : null;
+    if (encoding) {
+      const buf = getCompressedBuffer(filePath, encoding);
+      res.writeHead(200, {
+        'Content-Type': contentType,
+        'Content-Encoding': encoding,
+        'Content-Length': buf.length,
+        Vary: 'Accept-Encoding',
+        'Cache-Control': cacheControl,
+        ETag: etag,
+      });
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      res.end(buf);
+      return;
+    }
+  }
+
   res.writeHead(200, {
     'Content-Type': contentType,
     'Content-Length': stat.size,
     'Accept-Ranges': 'bytes',
     'Cache-Control': cacheControl,
+    ETag: etag,
   });
   if (req.method === 'HEAD') {
     res.end();

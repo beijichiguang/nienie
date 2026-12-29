@@ -263,23 +263,30 @@ export function SkyscraperStoryAnimation({ step, replayKey }) {
 
   useCinematicParticles(canvasRef, step);
 
-  // Preload all 10 lightweight WebP frames on mount for instant zero-flicker transitions
+  // Preload remaining lightweight WebP frames sequentially (one at a time)
+  // so they never compete with the current frame or step-1 voice audio for bandwidth
   useEffect(() => {
-    const order = [
-      step,
+    let cancelled = false;
+    const queue = [
       step + 1,
       step + 2,
       ...Array.from({ length: 10 }, (_, i) => i + 1)
-    ];
-    const seen = new Set();
-    order.forEach((idx) => {
-      if (idx >= 1 && idx <= 10 && !seen.has(idx)) {
-        seen.add(idx);
-        const img = new Image();
-        img.decoding = 'async';
-        img.src = STEP_IMAGES[idx - 1];
-      }
-    });
+    ].filter((idx, i, arr) => idx >= 1 && idx <= 10 && idx !== step && arr.indexOf(idx) === i);
+
+    const loadNext = (pos) => {
+      if (cancelled || pos >= queue.length) return;
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => loadNext(pos + 1);
+      img.onerror = () => loadNext(pos + 1);
+      img.src = STEP_IMAGES[queue[pos] - 1];
+    };
+
+    const startTimer = setTimeout(() => loadNext(0), 450);
+    return () => {
+      cancelled = true;
+      clearTimeout(startTimer);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -1,16 +1,31 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { StarryBackground } from './components/StarryBackground';
 import { HomeView } from './components/HomeView';
-import { RecognitionModule } from './components/RecognitionModule';
-import { MathModule } from './components/MathModule';
-import { FromZeroModule } from './components/FromZeroModule';
-import { SportsModule } from './components/SportsModule';
-import { ShadowMatchModule } from './components/ShadowMatchModule';
-import { CommanderModule } from './components/CommanderModule';
-import { ExperimentModule } from './components/ExperimentModule';
 import { ParentSettingsModal } from './components/ParentSettingsModal';
 import { ConfettiBurst } from './components/ConfettiBurst';
 import { playPop, setAudioPreferences, stopSpeech } from './utils/sound';
+
+const RecognitionModule = lazy(() =>
+  import('./components/RecognitionModule').then((m) => ({ default: m.RecognitionModule }))
+);
+const MathModule = lazy(() =>
+  import('./components/MathModule').then((m) => ({ default: m.MathModule }))
+);
+const FromZeroModule = lazy(() =>
+  import('./components/FromZeroModule').then((m) => ({ default: m.FromZeroModule }))
+);
+const SportsModule = lazy(() =>
+  import('./components/SportsModule').then((m) => ({ default: m.SportsModule }))
+);
+const ShadowMatchModule = lazy(() =>
+  import('./components/ShadowMatchModule').then((m) => ({ default: m.ShadowMatchModule }))
+);
+const CommanderModule = lazy(() =>
+  import('./components/CommanderModule').then((m) => ({ default: m.CommanderModule }))
+);
+const ExperimentModule = lazy(() =>
+  import('./components/ExperimentModule').then((m) => ({ default: m.ExperimentModule }))
+);
 
 function readStored(key, fallback) {
   try {
@@ -22,7 +37,7 @@ function readStored(key, fallback) {
 }
 
 export default function App() {
-  const [view, setView] = useState('home'); // 'home' | 'math' | 'recognition'
+  const [view, setView] = useState('home'); // 'home' | 'math' | 'recognition' | ...
   const [babyName, setBabyName] = useState(() => readStored('starry_babyName', '小宝贝'));
   const [stars, setStars] = useState(() => readStored('starry_stars', 0));
   const [voiceProfile, setVoiceProfile] = useState(() =>
@@ -105,21 +120,30 @@ export default function App() {
           <HomeView babyName={babyName} onOpenModule={(mod) => setView(mod)} />
         )}
 
-        {view === 'recognition' && (
-          <RecognitionModule onEarnStar={handleEarnStar} />
-        )}
+        <Suspense
+          fallback={
+            <section className="module-panel" style={{ textAlign: 'center', padding: '48px 20px' }}>
+              <div style={{ fontSize: '36px', marginBottom: '10px' }}>✨</div>
+              <div style={{ fontSize: '16px', fontWeight: 800, color: '#4b617a' }}>
+                正在飞往小星球...
+              </div>
+            </section>
+          }
+        >
+          {view === 'recognition' && <RecognitionModule onEarnStar={handleEarnStar} />}
 
-        {view === 'math' && <MathModule onEarnStar={handleEarnStar} />}
+          {view === 'math' && <MathModule onEarnStar={handleEarnStar} />}
 
-        {view === 'fromzero' && <FromZeroModule onEarnStar={handleEarnStar} />}
+          {view === 'fromzero' && <FromZeroModule onEarnStar={handleEarnStar} />}
 
-        {view === 'sports' && <SportsModule />}
+          {view === 'sports' && <SportsModule />}
 
-        {view === 'shadow' && <ShadowMatchModule onEarnStar={handleEarnStar} />}
+          {view === 'shadow' && <ShadowMatchModule onEarnStar={handleEarnStar} />}
 
-        {view === 'commander' && <CommanderModule onEarnStar={handleEarnStar} />}
+          {view === 'commander' && <CommanderModule onEarnStar={handleEarnStar} />}
 
-        {view === 'experiment' && <ExperimentModule onEarnStar={handleEarnStar} />}
+          {view === 'experiment' && <ExperimentModule onEarnStar={handleEarnStar} />}
+        </Suspense>
       </div>
 
       <ParentSettingsModal
