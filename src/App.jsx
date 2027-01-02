@@ -26,6 +26,9 @@ const CommanderModule = lazy(() =>
 const ExperimentModule = lazy(() =>
   import('./components/ExperimentModule').then((m) => ({ default: m.ExperimentModule }))
 );
+const GameGuideModule = lazy(() =>
+  import('./components/GameGuideModule').then((m) => ({ default: m.GameGuideModule }))
+);
 
 function readStored(key, fallback) {
   try {
@@ -143,6 +146,8 @@ export default function App() {
           {view === 'commander' && <CommanderModule onEarnStar={handleEarnStar} />}
 
           {view === 'experiment' && <ExperimentModule onEarnStar={handleEarnStar} />}
+
+          {view === 'games' && <GameGuideModule onEarnStar={handleEarnStar} />}
         </Suspense>
       </div>
 

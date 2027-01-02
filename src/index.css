@@ -3016,3 +3016,483 @@ button:active {
     padding: 14px 18px;
   }
 }
+
+/* =========================================================
+   Game Guide Module (游戏小课堂 · 3~5岁游戏玩法教学)
+   ========================================================= */
+.planet-card-games {
+  background: linear-gradient(155deg, #fff1f7 0%, #eef4ff 100%);
+  border-color: rgba(244, 63, 94, 0.32);
+}
+
+.planet-orb-games {
+  background: radial-gradient(circle at 32% 28%, #fb7185 0%, #f43f5e 54%, #be123c 100%);
+  box-shadow: 0 14px 28px rgba(225, 29, 72, 0.28), inset 0 -8px 16px rgba(159, 18, 57, 0.35);
+}
+
+.badge-games {
+  background: #ffe4e6;
+  color: #be123c;
+}
+
+.game-lobby-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.game-lobby-card {
+  padding: 20px 16px 18px;
+  border-radius: 28px;
+  border: 4px solid #ffffff;
+  box-shadow: 0 10px 24px rgba(30, 70, 120, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.2s ease;
+}
+
+.game-lobby-card:hover {
+  transform: translateY(-3px);
+  border-color: #38bdf8;
+}
+
+.game-card-pink { background: linear-gradient(160deg, #fff0f6 0%, #ffe6f0 100%); }
+.game-card-blue { background: linear-gradient(160deg, #ebf8ff 0%, #dff2ff 100%); }
+.game-card-green { background: linear-gradient(160deg, #ecfdf3 0%, #dcfce7 100%); }
+.game-card-amber { background: linear-gradient(160deg, #fffbeb 0%, #fef3c7 100%); }
+.game-card-purple { background: linear-gradient(160deg, #f5f3ff 0%, #ede9fe 100%); }
+.game-card-teal { background: linear-gradient(160deg, #f0fdfa 0%, #ccfbf1 100%); }
+
+.game-lobby-icon {
+  font-size: 46px;
+  line-height: 1.15;
+}
+
+.game-lobby-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--text-dark);
+}
+
+.game-lobby-desc {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #4b617a;
+  line-height: 1.45;
+}
+
+.game-lobby-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #334e68;
+}
+
+.game-lobby-tags span {
+  background: rgba(255, 255, 255, 0.85);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.game-intro-banner {
+  border-radius: 26px;
+  padding: 18px 20px;
+  border: 3.5px solid #ffffff;
+  box-shadow: 0 10px 22px rgba(30, 70, 120, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.game-intro-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1 1 280px;
+}
+
+.game-intro-big-icon {
+  font-size: 48px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.game-intro-title {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--text-dark);
+}
+
+.game-intro-text {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #334e68;
+  line-height: 1.5;
+}
+
+.game-meta-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.game-meta-chips span {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 12px;
+  font-weight: 800;
+  color: #243b53;
+}
+
+.game-steps-header {
+  font-size: 16px;
+  font-weight: 900;
+  color: #243b53;
+}
+
+.game-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.game-step-card {
+  padding: 16px 12px 14px;
+  border-radius: 24px;
+  border: 3.5px solid #ffffff;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 18px rgba(30, 70, 120, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.game-step-card.is-active {
+  border-color: #1ea7ff;
+  background: #f0f9ff;
+  box-shadow: 0 0 0 4px rgba(30, 167, 255, 0.22);
+  transform: translateY(-2px);
+}
+
+.game-step-icon {
+  font-size: 34px;
+  line-height: 1.1;
+}
+
+.game-step-title {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--text-dark);
+}
+
+.game-step-text {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #4b617a;
+  line-height: 1.45;
+}
+
+.game-step-listen {
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #0284c7;
+}
+
+.game-mini-box {
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 28px;
+  padding: 18px 18px 20px;
+  border: 3.5px solid #ffffff;
+  box-shadow: 0 10px 24px rgba(30, 70, 120, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.game-mini-title {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--text-dark);
+}
+
+.game-mini-msg {
+  font-size: 15px;
+  font-weight: 800;
+  color: #1d4e89;
+  text-align: center;
+  line-height: 1.45;
+}
+
+/* Mini-Game 1: RPS */
+.rps-arena {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.rps-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: #f8fafc;
+  padding: 12px 22px;
+  border-radius: 22px;
+  border: 2.5px solid #e2e8f0;
+}
+
+.rps-who {
+  font-size: 13px;
+  font-weight: 800;
+  color: #64748b;
+}
+
+.rps-hand {
+  font-size: 48px;
+  line-height: 1.1;
+}
+
+.rps-vs {
+  font-size: 22px;
+  font-weight: 900;
+  color: #f43f5e;
+}
+
+.rps-btn-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.rps-pick-btn {
+  padding: 12px 22px;
+  border-radius: 22px;
+  border: 3px solid #ffffff;
+  background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 5px 0 rgba(29, 78, 216, 0.35);
+}
+
+.rps-pick-icon {
+  font-size: 24px;
+}
+
+/* Mini-Game 2: Woodman */
+.woodman-signal {
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.woodman-signal.is-go {
+  background: #22c55e;
+}
+
+.woodman-signal.is-freeze {
+  background: #ef4444;
+}
+
+.woodman-track {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.woodman-cell {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: #f1f5f9;
+  border: 2.5px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 900;
+  color: #94a3b8;
+}
+
+.woodman-cell.is-here {
+  background: #dcfce7;
+  border-color: #22c55e;
+}
+
+.cmd-primary-btn.woodman-warn {
+  background: linear-gradient(135deg, #fb7185 0%, #ef4444 100%);
+  box-shadow: 0 5px 0 #b91c1c;
+}
+
+/* Mini-Game 3: Hopscotch */
+.hop-board {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.hop-row {
+  display: flex;
+  gap: 8px;
+}
+
+.hop-cell {
+  width: 78px;
+  height: 68px;
+  border-radius: 18px;
+  border: 3px solid #93c5fd;
+  background: #eff6ff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.hop-cell.is-target {
+  border-color: #f59e0b;
+  background: #fef3c7;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
+}
+
+.hop-cell.is-done {
+  border-color: #22c55e;
+  background: #dcfce7;
+}
+
+.hop-num {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--text-dark);
+}
+
+.hop-foot {
+  font-size: 12px;
+  font-weight: 800;
+  color: #475569;
+}
+
+/* Mini-Game 4: Tic-Tac-Toe */
+.ttt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 76px);
+  gap: 10px;
+}
+
+.ttt-cell {
+  width: 76px;
+  height: 76px;
+  border-radius: 20px;
+  border: 3px solid #cbd5e1;
+  background: #f8fafc;
+  font-size: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ttt-cell.is-win {
+  background: #dcfce7;
+  border-color: #22c55e;
+}
+
+/* Mini-Game 6: Handkerchief */
+.handkerchief-ring {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.hk-friend-card {
+  position: relative;
+  padding: 14px 10px;
+  border-radius: 22px;
+  border: 3px solid #e2e8f0;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.hk-friend-card.is-found {
+  background: #dcfce7;
+  border-color: #22c55e;
+}
+
+.hk-animal {
+  font-size: 38px;
+}
+
+.hk-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #334e68;
+}
+
+.hk-cloth {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 22px;
+}
+
+.game-tip-bar {
+  padding: 12px 18px;
+  border-radius: 20px;
+  background: #fffbeb;
+  border: 2.5px solid #fde68a;
+  font-size: 14px;
+  font-weight: 800;
+  color: #92400e;
+  text-align: center;
+}
+
+@media (max-width: 780px) {
+  .game-steps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .game-steps-grid {
+    grid-template-columns: 1fr;
+  }
+}

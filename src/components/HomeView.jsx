@@ -199,6 +199,25 @@ export function HomeView({ babyName, onOpenModule }) {
           <p className="planet-desc">因果小实验 · 先猜想再动画揭秘</p>
           <span className="planet-badge badge-exp">🔬 科学探索启蒙</span>
         </button>
+
+        <button
+          className="planet-card planet-card-games"
+          onClick={() => {
+            playPop();
+            playClip('go_games');
+            onOpenModule('games');
+          }}
+        >
+          <div className="planet-orb planet-orb-games">
+            <span className="planet-ring" />
+            <span style={{ fontSize: '50px', lineHeight: 1 }} aria-hidden="true">
+              🎮
+            </span>
+          </div>
+          <h2 className="planet-name">游戏小课堂</h2>
+          <p className="planet-desc">6 个经典游戏图解 · 边听边试玩</p>
+          <span className="planet-badge badge-games">🎲 3~5 岁玩法教学</span>
+        </button>
       </section>
     </main>
   );
